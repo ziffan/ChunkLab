@@ -4,11 +4,26 @@ on:
   pull_request:
     branches: [ master ]
 
+# Read-only: the job only lists the PR's commits. Works for fork PRs, where
+# GITHUB_TOKEN is read-only and repository secrets are not exposed.
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   dco:
     runs-on: ubuntu-latest
     steps:
-      - name: Check DCO
-        uses: tim-actions/dco@master
+      # tim-actions/dco requires the PR commits as JSON in its `commits` input;
+      # the previous `args: ""` input does not exist, so the check crashed with
+      # "Unexpected end of JSON input" instead of checking anything.
+      - name: Get PR commits
+        id: get-pr-commits
+        uses: tim-actions/get-pr-commits@v1.3.1
         with:
-          args: ""
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check DCO
+        uses: tim-actions/dco@v1.1.0
+        with:
+          commits: ${{ steps.get-pr-commits.outputs.commits }}

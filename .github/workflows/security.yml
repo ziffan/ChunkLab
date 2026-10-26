@@ -3,8 +3,17 @@ name: Security Scan
 on:
   push:
     branches: [ master ]
+  pull_request:
+    branches: [ master ]
   schedule:
     - cron: '0 0 * * 0' # Weekly on Sunday
+  workflow_dispatch:
+
+# Read-only token is enough: every step only reads the checkout and queries
+# public advisory databases (PyPI/OSV, npm registry). No secrets are used, so
+# the workflow also runs unchanged on fork PRs.
+permissions:
+  contents: read
 
 jobs:
   security:
